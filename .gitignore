@@ -1,0 +1,15 @@
+# 密钥和本机设置，绝不提交
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# 可以重新生成的内容
+node_modules/
+dist/
+test-results/
+playwright-report/
+*.log
+
+# 帖子原文 PDF 有版权，不放进公开仓库
+*.pdf
