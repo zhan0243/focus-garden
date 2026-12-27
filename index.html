@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>专注花园</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="专注 25 分钟，让一片荒地开满花的番茄钟。">
+<link rel="icon" id="icon" href="data:,">
+<!-- 标题字体。没有网络时会自动换成电脑自带的宋体，不影响使用。 -->
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="garden" aria-hidden="true"></canvas>
+<main id="hud">
+  <header><h1>专注花园</h1><p id="record"></p></header>
+  <section id="talk">
+    <p id="big" role="timer"></p>
+    <p id="say" aria-live="polite"></p>
+    <div id="buttons"></div>
+  </section>
+</main>
+<!-- 顺序有讲究：后面的文件要用到前面的 -->
+<script src="js/rules.js"></script>
+<script src="js/words.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/garden.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

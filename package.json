@@ -1,0 +1,11 @@
+{
+  "name": "focus-garden",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/rules.test.js",
+    "test:e2e": "node --test tests/e2e.test.js"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}
