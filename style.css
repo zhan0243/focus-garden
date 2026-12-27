@@ -1,9 +1,15 @@
+/* 标题字体里的“回”字会显示成一个实心方块，这一个字改用电脑自带的字体 */
+@font-face {
+  font-family: "Hui";
+  src: local("Songti SC"), local("STSong"), local("SimSun"), local("Noto Serif SC"), local("Noto Serif CJK SC"), local("Microsoft YaHei"), local("WenQuanYi Zen Hei");
+  unicode-range: U+56DE;
+}
 :root {
   color-scheme: dark;
   --ink: #fff1e6;
   --accent: #ff9b7d;
   --on-accent: #3a1022;
-  --title: "ZCOOL XiaoWei", "Noto Serif SC", "Songti SC", SimSun, serif;
+  --title: "Hui", "ZCOOL XiaoWei", "Noto Serif SC", "Songti SC", SimSun, serif;
 }
 * { box-sizing: border-box; min-width: 0; }
 html, body { height: 100%; }
@@ -59,6 +65,11 @@ button:hover { background: #ffb39b; }
 button.quiet { background: #2a0d2299; color: var(--ink); font-weight: 400; }
 button.quiet:hover { background: #2a0d22dd; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+/* 她换一句话时，字轻轻浮上来 */
+#say.fresh { animation: rise .7s ease-out; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { #say.fresh { animation: none; } }
 
 /* 花开的 3 秒里，文字让开，把整个画面留给花园 */
 .blooming #talk, .leaving #talk, .blooming header, .leaving header { opacity: 0; pointer-events: none; }

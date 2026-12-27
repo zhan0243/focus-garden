@@ -22,6 +22,8 @@
   let bloomAt = 0;       // 花是什么时候开始开的
   let chordAt = -1e9;    // 和弦上次响起的时刻
   let wither = null;     // 正在枯回荒土：{ from: 开始时刻, grow, bloom, then: 枯完做什么 }
+  let shown = 0;         // 画面上长到了哪。它平滑地追着真正的进度，所以不会一格一格地跳
+  const WITHER_MS = 2600;
 
   const garden = Garden.create($('garden'));
   const keep = next => { save = next; store.write(save); };
@@ -31,6 +33,7 @@
   let readyAt = 0;
   function show(name, say, buttons = []) {
     screen = name;
+    if ($('say').textContent !== say) { $('say').className = ''; void $('say').offsetWidth; $('say').className = 'fresh'; }
     $('say').textContent = say;
     // 换了一幕之后的半秒里不接受点击，免得双击“开始”时误点到“放弃”
     readyAt = performance.now() + 500;
@@ -85,7 +88,7 @@
       keep(Rules.start(save || Rules.newSave()));
       resume(pick(WORDS.focus[Rules.mood(save)], save.completed.length));
     };
-    if (screen === 'done') { show('leaving', ''); fadeToSand(go); } else go(); // 每次都从荒土重来
+    if (screen === 'done') { fadeToSand(go); show('leaving', ''); } else go(); // 每次都从荒土重来
   }
 
   function resume(say) {
@@ -165,23 +168,28 @@
   }
 
   // ---------- 画面 ----------
-  const growth = () => (save?.run ? Math.min(1, save.run.elapsedMs / focusMs) : ['waiting', 'party', 'done'].includes(screen) ? 1 : 0);
+  // 计时每秒只记 5 次账，画面却每秒要画 60 次。两次记账之间，按时钟补上中间那一小段。
+  function growth() {
+    if (!save?.run) return ['waiting', 'party', 'done'].includes(screen) ? 1 : 0;
+    const since = screen === 'focus' ? Math.min(1000, Math.max(0, Date.now() - lastTick)) : 0;
+    return Math.min(1, (save.run.elapsedMs + since) / focusMs);
+  }
   const bloomSeconds = () => (screen === 'party' || screen === 'done' ? (performance.now() - bloomAt) / 1000 : null);
-  function fadeToSand(then) { wither = { from: performance.now(), grow: growth(), bloom: bloomSeconds(), then }; }
+  function fadeToSand(then) { wither = { from: performance.now(), grow: shown, bloom: bloomSeconds(), then }; }
 
   let lastFrame = 0;
   function frame(time) {
     requestAnimationFrame(frame);
-    const busy = screen === 'party' || wither;
-    if (!busy && time - lastFrame < 38) return; // 平时一秒画二十多次就够，省电
+    const passed = Math.min(100, time - lastFrame);
     lastFrame = time;
     if (wither) {
-      const k = Math.min(1, (performance.now() - wither.from) / 1600);
-      garden.draw({ grow: wither.grow, bloom: wither.bloom, wither: k * k * (3 - 2 * k) }, time);
-      if (k === 1) { const { then } = wither; wither = null; then?.(); }
+      const k = Math.min(1, (performance.now() - wither.from) / WITHER_MS);
+      garden.draw({ grow: wither.grow, bloom: wither.bloom, wither: k }, time);
+      if (k === 1) { const { then } = wither; wither = null; shown = 0; then?.(); }
       return;
     }
-    garden.draw({ grow: growth(), bloom: bloomSeconds() }, time);
+    shown += (growth() - shown) * (1 - Math.exp(-passed / 220));
+    garden.draw({ grow: shown, bloom: bloomSeconds() }, time);
   }
 
   // ---------- 开场 ----------
